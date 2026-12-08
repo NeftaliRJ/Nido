@@ -1,0 +1,117 @@
+--- a/ui/cocoa.m
++++ b/ui/cocoa.m
+@@ -99,6 +99,7 @@
+ static int cursor_hide = 1;
+ static int left_command_key_enabled = 1;
+ static bool swap_opt_cmd;
++static bool nido_dynamic_display;
+ 
+ static CGInterpolationQuality zoom_interpolation = kCGInterpolationNone;
+ static NSTextField *pauseLabel;
+@@ -497,6 +498,10 @@
+ 
+ - (void) resizeWindow
+ {
++    if (nido_dynamic_display) {
++        // The guest follows the window. Resizing it here creates a feedback loop.
++        return;
++    }
+     [[self window] setContentAspectRatio:NSMakeSize(screen.width, screen.height)];
+ 
+     if (!([[self window] styleMask] & NSWindowStyleMaskResizable)) {
+@@ -525,7 +530,7 @@
+ {
+     /* Must be called with the BQL, i.e. via updateUIInfo */
+     NSSize frameSize;
+-    QemuUIInfo info;
++    QemuUIInfo info = { 0 };
+ 
+     if (!qemu_console_is_graphic(dcl.con)) {
+         return;
+@@ -602,6 +607,9 @@
+         screen.height = h;
+         [self resizeWindow];
+         [self updateBounds];
++        if (nido_dynamic_display) {
++            self.window.subtitle = [NSString stringWithFormat:@"%d × %d", w, h];
++        }
+     }
+ 
+     // update screenBuffer
+@@ -1147,7 +1155,7 @@
+ - (void)powerDownQEMU:(id)sender;
+ - (void)ejectDeviceMedia:(id)sender;
+ - (void)changeDeviceMedia:(id)sender;
+-- (BOOL)verifyQuit;
++- (void)requestWindowsShutdown;
+ - (void)openDocumentation:(NSString *)filename;
+ - (IBAction) do_about_menu_item: (id) sender;
+ - (void)adjustSpeed:(id)sender;
+@@ -1164,7 +1172,9 @@
+     if (self) {
+ 
+         // create a view and add it to the window
+-        cocoaView = [[QemuCocoaView alloc] initWithFrame:NSMakeRect(0.0, 0.0, 640.0, 480.0)];
++        nido_dynamic_display = g_strcmp0(g_getenv("NIDO_DYNAMIC_DISPLAY"), "1") == 0;
++        NSSize initialSize = nido_dynamic_display ? NSMakeSize(960, 600) : NSMakeSize(640, 480);
++        cocoaView = [[QemuCocoaView alloc] initWithFrame:(NSRect){NSZeroPoint, initialSize}];
+         if(!cocoaView) {
+             error_report("(cocoa) can't create a view");
+             exit(1);
+@@ -1242,7 +1252,13 @@
+                                                          (NSApplication *)sender
+ {
+     COCOA_DEBUG("QemuCocoaAppController: applicationShouldTerminate\n");
+-    return [self verifyQuit];
++    [self requestWindowsShutdown];
++    return NSTerminateCancel;
++}
++
++- (void)windowDidChangeBackingProperties:(NSNotification *)notification
++{
++    [cocoaView updateUIInfo];
+ }
+ 
+ - (void)windowDidChangeScreen:(NSNotification *)notification
+@@ -1252,6 +1268,7 @@
+ 
+ - (void)windowDidEnterFullScreen:(NSNotification *)notification
+ {
++    [cocoaView updateUIInfo];
+     [cocoaView grabMouse];
+ }
+ 
+@@ -1501,18 +1518,22 @@
+     }
+ }
+ 
+-/* Verifies if the user really wants to quit */
+-- (BOOL)verifyQuit
++/* Keep the display alive while the guest flushes its disk or asks the user
++ * to save a document. The QEMU main loop exits on the guest power-off. */
++- (void)requestWindowsShutdown
+ {
+-    NSAlert *alert = [NSAlert new];
+-    [alert autorelease];
+-    [alert setMessageText: @"Are you sure you want to quit QEMU?"];
+-    [alert addButtonWithTitle: @"Cancel"];
+-    [alert addButtonWithTitle: @"Quit"];
+-    if([alert runModal] == NSAlertSecondButtonReturn) {
+-        return YES;
+-    } else {
+-        return NO;
++    NSAlert *alert = [[[NSAlert alloc] init] autorelease];
++    [alert setMessageText:@"¿Apagar Windows y cerrar la ventana?"];
++    [alert setInformativeText:@"Windows podrá pedirte que guardes los documentos abiertos."];
++    [alert addButtonWithTitle:@"Cancelar"];
++    [alert addButtonWithTitle:@"Apagar Windows"];
++    if ([alert runModal] == NSAlertSecondButtonReturn) {
++        with_bql(^{
++            if (runstate_check(RUN_STATE_PAUSED)) {
++                qmp_cont(NULL);
++            }
++            qmp_system_powerdown(NULL);
++        });
+     }
+ }
+ 

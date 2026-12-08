@@ -1,0 +1,30 @@
+/* Spanish translations for macos/Nido.m */
+
+/* Menu */
+"Quit Nido" = "Salir de Nido";
+
+/* Main window */
+"ARM64    ·    4 CPUs    ·    4 GiB RAM    ·    80 GiB" = "ARM64    ·    4 CPU    ·    4 GiB de RAM    ·    80 GiB";
+"Start Windows" = "Iniciar Windows";
+"Pause" = "Pausar";
+"Resume" = "Reanudar";
+"Shut Down" = "Apagar";
+"Open a UTM Virtual Machine…" = "Abrir una máquina de UTM…";
+
+/* Status */
+"Off" = "Apagado";
+"Starting…" = "Iniciando…";
+"Running" = "En ejecución";
+"Paused" = "En pausa";
+"Waiting for Windows to shut down…" = "Esperando el apagado de Windows…";
+
+/* Panels and alerts */
+"Choose the Windows 11 ARM64 ISO" = "Selecciona la ISO de Windows 11 para ARM64";
+"Nido couldn’t complete the operation" = "Nido no pudo completar la operación";
+"Install UTM to open this virtual machine." = "Instala UTM para abrir esta máquina.";
+"Couldn’t create the startup log." = "No se pudo crear el registro de inicio.";
+"Windows is already running in another Nido session. Use that window or shut down Windows from there." = "Windows ya está en ejecución en otra sesión de Nido. Usa la ventana abierta o apaga Windows desde esa sesión.";
+"Engine (%d)\n%@\n\nLog: %@" = "Motor (%d)\n%@\n\nRegistro: %@";
+"Shut down Windows and quit Nido?" = "¿Apagar Windows y salir de Nido?";
+"Keep Using Windows" = "Seguir usando Windows";
+"Shut Down and Quit" = "Apagar y salir";
