@@ -17,6 +17,7 @@ Windows 11 ARM64 in a native Mac window, on Apple silicon, built on QEMU and App
 </p>
 
 <p>
+  <a href="https://portfolio.neftalirj.com/projects/nido"><b>Project page and demo</b></a> ·
   <a href="#features">Features</a> ·
   <a href="#install">Install</a> ·
   <a href="#install-windows">Install Windows</a> ·
@@ -226,6 +227,14 @@ assets/              App icon
 ### Translations
 
 UI strings are written in English in `macos/Nido.m`, wrapped in `L(@"…")`. To add a language, create `Localization/<code>.lproj/Localizable.strings` using `es.lproj` as a template and add the code to `CFBundleLocalizations` in `macos/Info.plist`.
+
+## Project page and related apps
+
+See the [Nido project page](https://portfolio.neftalirj.com/projects/nido) for a video demo and an overview. Other open source Mac apps by the same author:
+
+- [SwissKit](https://github.com/NeftaliRJ/SwissKit): private image and document tools for Mac
+- [Action123](https://github.com/NeftaliRJ/action123): screen recorder with automatic zooms and an MCP server
+- [PaceBar](https://github.com/NeftaliRJ/PaceBar): AI coding usage in the Mac menu bar
 
 ## Contributing
 
